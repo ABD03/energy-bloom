@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button, message, Tabs } from "antd";
-import { IoMdAdd } from "react-icons/io";
+import { IoMdAdd, IoMdDownload } from "react-icons/io";
 import { MdOutlineEditNote } from "react-icons/md";
 
 import PageHeader from "../../_components/pageHeader";
@@ -20,6 +20,7 @@ import { UseAppSelector } from "@/redux/util/hooks";
 import { API } from "@/config/apis";
 import { GET } from "@/utils/apiCalls";
 import Statics from "./statics";
+import { downloadRecord } from "./downloadRecord";
 
 export default function PatientDetails() {
   const searchParams = useSearchParams();
@@ -32,6 +33,7 @@ export default function PatientDetails() {
   const [attendItem, setAttendItem] = useState<any>(null);
   const [newAppt, setNewAppt] = useState(false);
   const [editPatient, setEditPatient] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const Auth = UseAppSelector((state: any) => state?.Auth);
 
   useEffect(() => {
@@ -58,6 +60,22 @@ export default function PatientDetails() {
     }
   };
 
+  const download = async () => {
+    try {
+      setDownloading(true);
+      const res: any = await GET(
+        `${API.APPOINTMENTS}?patient=${id}&page=1&limit=${Math.max(meta?.total || 0, 1000)}`,
+        null,
+      );
+      if (res?.status) downloadRecord(patient, res.data);
+      else message.error(res?.message || "Could not load the history");
+    } catch (err) {
+      message.error("oops.something gone wrong.");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div>
       <PageHeader
@@ -69,12 +87,27 @@ export default function PatientDetails() {
         showMobileMenu={false}
       >
         {patient ? (
-          <Button
-            onClick={() => setEditPatient(true)}
-            icon={<MdOutlineEditNote size={18} />}
-          >
-            <span className="text-[12px] hidden md:inline">Edit client</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={download}
+              loading={downloading}
+              icon={<IoMdDownload size={16} />}
+              aria-label="Download record"
+              title="Download record"
+              className="p-2!"
+            >
+              <span className="text-[12px] hidden md:inline">
+                Download record
+              </span>
+            </Button>
+            <Button
+              onClick={() => setEditPatient(true)}
+              icon={<MdOutlineEditNote size={18} />}
+              className="p-2!"
+            >
+              <span className="text-[12px] hidden md:inline">Edit client</span>
+            </Button>
+          </div>
         ) : null}
       </PageHeader>
       <div className="h-[92vh] overflow-y-auto overflow-x-hidden pb-[7vh]">

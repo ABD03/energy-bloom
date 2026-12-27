@@ -44,7 +44,7 @@ const nextConfig = {
         headers: securityHeaders,
       },
       {
-        source: "/((?!api|admin|_next|sitemap|news-sitemap).*)",
+        source: "/((?!api|admin|editor|_next|sitemap|news-sitemap).*)",
         headers: [
           {
             key: "Cache-Control",
